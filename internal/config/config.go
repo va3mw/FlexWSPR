@@ -300,6 +300,29 @@ func Find(flagPath string) string {
 	return def
 }
 
+// CopyToDefault copies the settings file at path to the OS default place, if
+// there is none yet. The installed program looks there, not beside the old exe.
+func CopyToDefault(path string) error {
+	return copyIfMissing(path, DefaultConfigPath())
+}
+
+func copyIfMissing(path, def string) error {
+	if _, err := os.Stat(def); err == nil {
+		return nil
+	}
+	b, err := os.ReadFile(path)
+	if os.IsNotExist(err) {
+		return nil // nothing saved yet
+	}
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(def), 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(def, b, 0o600)
+}
+
 // LoadOrDefault loads path; a missing file gives the defaults, so a new
 // install can start and be set up from the GUI.
 func LoadOrDefault(path string) (*Config, bool, error) {

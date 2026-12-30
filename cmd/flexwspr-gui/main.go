@@ -22,12 +22,15 @@ import (
 
 	"github.com/va3mw/FlexWSPR/internal/app"
 	"github.com/va3mw/FlexWSPR/internal/config"
+	"github.com/va3mw/FlexWSPR/internal/wailssetup"
 	"github.com/va3mw/FlexWSPR/internal/web"
+	"github.com/va3mw/FlexWSPR/internal/winsetup"
 )
 
-var version = "0.5.3" // set by the build scripts
+var version = "0.5.4" // set by the build scripts
 
 func main() {
+	winsetup.Startup() // must be first: this may be the elevated installer
 	cfgPath := flag.String("config", "", "configuration file")
 	flag.Parse()
 
@@ -56,6 +59,15 @@ func main() {
 	done := make(chan struct{})
 	go func() { st.Run(ctx); close(done) }()
 
+	// These are in a native menu, not on the page, because the page can also be
+	// opened from other computers.
+	setup := &wailssetup.Setup{
+		Program: winsetup.Program{Name: "FlexWSPR", Desc: "WSPR receiver for FlexRadio"},
+		Warning: "Reception stops for a few seconds.",
+		Log:     func(msg string) { st.Log().Info(msg) },
+		Prepare: func() error { return config.CopyToDefault(path) },
+	}
+
 	err = wails.Run(&options.App{
 		Title:     "FlexWSPR " + version,
 		Width:     1200,
@@ -65,6 +77,8 @@ func main() {
 		AssetServer: &assetserver.Options{
 			Handler: web.Handler(st, web.Options{Local: true}),
 		},
+		Menu:               wailssetup.Menu(setup),
+		OnStartup:          func(ctx context.Context) { setup.Ctx = ctx },
 		SingleInstanceLock: &options.SingleInstanceLock{UniqueId: "6f2c5d1e-flexwspr-gui"},
 		OnShutdown: func(context.Context) {
 			cancel()

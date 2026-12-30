@@ -49,6 +49,7 @@ type Uploader struct {
 	QueueFile string
 	Client    *http.Client
 	Log       *slog.Logger
+	Now       func() time.Time // the clock; tests set it
 
 	mu    sync.Mutex
 	queue []Request
@@ -59,7 +60,7 @@ type Uploader struct {
 // New returns an uploader; call Load then Run.
 func New(call, grid, version, queueFile string, log *slog.Logger) *Uploader {
 	return &Uploader{URL: DefaultURL, Call: call, Grid: grid, Version: version, QueueFile: queueFile,
-		Client: &http.Client{Timeout: 20 * time.Second}, Log: log, wake: make(chan struct{}, 1)}
+		Client: &http.Client{Timeout: 20 * time.Second}, Log: log, Now: time.Now, wake: make(chan struct{}, 1)}
 }
 
 // Load restores requests saved by a previous run.
@@ -241,7 +242,7 @@ func (u *Uploader) Len() int {
 }
 
 func (u *Uploader) expireLocked() {
-	cut := time.Now().Add(-maxAge)
+	cut := u.Now().Add(-maxAge)
 	n := 0
 	for n < len(u.queue) && u.queue[n].Cycle.Before(cut) {
 		n++

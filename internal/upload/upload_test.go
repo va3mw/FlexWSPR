@@ -51,6 +51,7 @@ func newTest(t *testing.T, srv *httptest.Server) *Uploader {
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 	u := New("VA3MW", "FN03", "FlexWSPR-test", filepath.Join(t.TempDir(), "q.json"), log)
 	u.URL = srv.URL
+	u.Now = func() time.Time { return cycle.Add(2 * time.Minute) } // cycle is a fixed date
 	return u
 }
 

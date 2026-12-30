@@ -141,13 +141,13 @@ the stronger signal still ranks higher.
 With Go 1.26:
 
 ```bash
-./build.sh 0.5.3
+./build.sh 0.5.4
 ```
 
 or on Windows:
 
 ```powershell
-.\build.ps1 -Version 0.5.3
+.\build.ps1 -Version 0.5.4
 ```
 
 | File in `dist/` | For |
@@ -163,7 +163,7 @@ The Linux desktop app uses GTK and WebKit, so build it on the Linux machine:
 
 ```bash
 sudo apt install golang build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev
-./build.sh 0.5.3
+./build.sh 0.5.4
 ```
 
 ## Run on Windows
@@ -175,6 +175,13 @@ sudo apt install golang build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.
 3. Settings are saved to `C:\ProgramData\FlexWSPR\flexwspr.yaml` (or
    `flexwspr.yaml` next to the program, if one is there). Data and the log
    (`flexwspr.log`) go to `C:\ProgramData\FlexWSPR\data`.
+
+FlexWSPR runs from wherever you saved it. If you like, the **Setup** menu also offers:
+
+- **Install FlexWSPR**: asks for administrator permission, copies it to `C:\Program Files\FlexWSPR`, adds it to **VA3MW Tools** in the Start menu, offers a desktop shortcut and restarts from there. Your settings are kept.
+- **Add to VA3MW Tools** and **Add desktop shortcut**: just a shortcut to the copy that is running.
+
+To remove it, close it, then delete that folder and the shortcuts.
 
 While the app runs it also serves the GUI as a web page, at
 `http://localhost:8080` on this PC. In the app's **Settings → Decoder and
